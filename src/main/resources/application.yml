@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: airport-service
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+server:
+  port: 8080
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when_authorized
+  tracing:
+    enabled: false
+
+logging:
+  level:
+    com.sporty.aviation: INFO
+    org.springframework.web.client.RestClient: INFO
+
+aviation:
+  provider:
+    base-url: https://api.aviationapi.com/v1
+    connect-timeout: 2s
+    read-timeout: 3s
+    resilience:
+      retry:
+        max-attempts: 3
+        wait-duration: 200ms
+        jitter-factor: 0.3
+      circuit-breaker:
+        sliding-window-size: 20
+        minimum-number-of-calls: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        slow-call-duration-threshold: 2s
+        slow-call-rate-threshold: 60
+      time-limiter:
+        timeout-duration: 2s
+
